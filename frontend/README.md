@@ -58,3 +58,9 @@ and applied by an inline anti-FOUC script in `index.html` before React mounts.
 
 `npx vitest run` covers error parsing, CSV escaping, theme switching/persistence,
 URL validation, route metadata, the audit scope note and chart empty states.
+
+## Deeper documentation
+
+- Master architecture & data flows: [`../docs/code-details.md`](../docs/code-details.md)
+- Layer READMEs: `src/app`, `src/components`, `src/services`, `src/pages` (and each feature folder)
+- HTTP contract: [`../docs/API.md`](../docs/API.md)

@@ -30,10 +30,18 @@ and a Spring Boot API.
 
 ---
 
+## Architecture documentation
+
+- **Master guide (flows, data, env, providers):** [`docs/code-details.md`](docs/code-details.md)
+- **Docs index:** [`docs/README.md`](docs/README.md)
+- **Module READMEs:** next to code under `backend/`, `database/`, and `frontend/src/`
+- **HTTP contract:** [`docs/API.md`](docs/API.md)
+
 ## Repository layout
 
 ```
 seo/
+├── docs/code-details.md               # Master architecture & data flows
 ├── docs/API.md                       # Authoritative API contract
 ├── docs/RANK_TRACKER.md              # Rank-checker architecture and operations
 ├── database/migrations/              # SQL schema (PostgreSQL / Supabase)
@@ -467,5 +475,4 @@ before first paint to avoid a flash of the wrong theme.
   browser with `localStorage`; clearing storage or changing browsers resets it, and
   unlocking does not create an account or protect the API. The API itself is protected by
   validation, rate limiting and request caps as described above.
-#   S i t e l e n s  
- 
+#
