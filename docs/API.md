@@ -2,6 +2,8 @@
 
 Base URL (development): `http://localhost:8081` (the Spring API; Apache occupies `8080` on this workstation).
 All endpoints are prefixed with `/api`. All timestamps are ISO-8601 UTC (`2026-10-15T09:30:00Z`).
+Database engine choice, Flyway migrations, env vars, and deploy readiness are documented in
+[`docs/DATABASE.md`](./DATABASE.md).
 
 Authentication is available under `/api/auth`. Existing SEO endpoints remain public until
 organization-scoped authorization is introduced. Public endpoints are protected by validation,

@@ -35,6 +35,7 @@ and a Spring Boot API.
 ```
 seo/
 ├── docs/API.md                       # Authoritative API contract
+├── docs/DATABASE.md                  # Engine choice, Flyway migrations, deploy checklist
 ├── docs/RANK_TRACKER.md              # Rank-checker architecture and operations
 ├── database/migrations/              # SQL schema (PostgreSQL / Supabase)
 ├── backend/                          # Spring Boot service
@@ -70,7 +71,9 @@ Apache occupies port `8080` on the reference workstation, so the Spring API list
 `8081` (`server.port` in `application.yml`). Override with `SERVER_PORT` if needed.
 
 With no configuration the backend starts with an **embedded H2 database** so the whole
-stack works out of the box. To use Supabase/PostgreSQL instead, set:
+stack works out of the box. For engine comparison (SQLite/Postgres/Mongo), schema layout,
+Flyway workflow, and deploy checklist, see [`docs/DATABASE.md`](docs/DATABASE.md). To use
+Supabase/PostgreSQL instead of H2, set:
 
 ```powershell
 $env:SPRING_DATASOURCE_URL  = "jdbc:postgresql://<host>:5432/postgres"
