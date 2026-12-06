@@ -1,0 +1,120 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  profiles:
+    default: dev
+  application:
+    name: seo-analytics-backend
+  datasource:
+    # Override these with backend/.env values to connect to the Supabase project.
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://db.wmwrknemjkvnvjqsxwnn.supabase.co:5432/postgres}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: "${SPRING_DATASOURCE_PASSWORD:}"
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${JPA_DDL:none}
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+  mail:
+    host: ${SMTP_HOST:}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:true}
+  mvc:
+    throw-exception-if-no-handler-found: true
+
+app:
+  auth:
+    jwt-secret: ${APP_JWT_SECRET:}
+    access-token-minutes: 15
+    refresh-family-days: 7
+    password-reset-minutes: 60
+    email-verification-minutes: ${EMAIL_VERIFICATION_MINUTES:10}
+    email-from: ${SMTP_FROM:no-reply@sitelens.local}
+    rate-limit:
+      login-attempts: 5
+      login-window-seconds: 900
+      register-attempts: 5
+      register-window-seconds: 3600
+      reset-attempts: 3
+      reset-window-seconds: 3600
+    supabase:
+      url: ${SUPABASE_URL:https://wmwrknemjkvnvjqsxwnn.supabase.co}
+      publishable-key: ${SUPABASE_PUBLISHABLE_KEY:}
+      secret-key: ${SUPABASE_SECRET_KEY:}
+      jwks-url: ${SUPABASE_JWKS_URL:https://wmwrknemjkvnvjqsxwnn.supabase.co/auth/v1/.well-known/jwks.json}
+      google-redirect-url: ${SUPABASE_GOOGLE_REDIRECT_URL:http://localhost:5173/auth/callback}
+  cors:
+    # Comma-separated list of allowed browser origins.
+    allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+  dataforseo:
+    login: ${DATAFORSEO_LOGIN:}
+    password: ${DATAFORSEO_PASSWORD:}
+    base-url: https://api.dataforseo.com/v3
+    connect-ms: 5000
+    request-ms: 20000
+  serpapi:
+    # Measured Google organic results provider. The key is sent as the api_key query
+    # parameter. SerpApi is the first measured provider in the keyword-rank chain;
+    # DataForSEO is the measured failover.
+    key: ${SERP_API_KEY:}
+    base-url: ${SERPAPI_BASE_URL:https://serpapi.com}
+    connect-ms: 5000
+    request-ms: 20000
+  openai:
+    # Domain-metric estimate provider only. Keyword ranks never use OpenAI.
+    api-key: ${OPENAI_API_KEY:}
+    model: ${OPENAI_MODEL:gpt-4o-mini}
+    base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
+    connect-ms: 5000
+    request-ms: 30000
+  pagespeed:
+    api-key: ${PAGESPEED_API_KEY:}
+    endpoint: https://www.googleapis.com/pagespeedonline/v5/runPagespeed
+    connect-ms: 5000
+    request-ms: 20000
+  audit:
+    connect-ms: 5000
+    request-ms: 10000
+    broken-link-ms: 3000
+    max-broken-links: 3
+    max-html-bytes: 2097152
+    retries: 2
+  cache:
+    serp-seconds: 300
+    backlink-seconds: 21600
+    pagespeed-seconds: 300
+  keyword:
+    default-depth: 100
+    history-limit: 60
+    dedupe-window-ms: 600000
+  provider:
+    max-attempts: ${SERP_PROVIDER_MAX_ATTEMPTS:2}
+    retry-backoff-ms: ${SERP_PROVIDER_RETRY_BACKOFF_MS:150}
+    circuit-failure-threshold: ${SERP_PROVIDER_CIRCUIT_FAILURE_THRESHOLD:3}
+    circuit-cooldown-ms: ${SERP_PROVIDER_CIRCUIT_COOLDOWN_MS:60000}
+    requests-per-minute: ${SERP_PROVIDER_REQUESTS_PER_MINUTE:60}
+  scheduler:
+    enabled: ${KEYWORD_SCHEDULER_ENABLED:false}
+    interval-ms: ${KEYWORD_SCHEDULER_INTERVAL_MS:900000}
+    batch-size: ${KEYWORD_SCHEDULER_BATCH_SIZE:25}
+    initial-delay-ms: ${KEYWORD_SCHEDULER_INITIAL_DELAY_MS:60000}
+  domain:
+    cache-minutes: 60
+    dedupe-window-ms: 86400000
+  rate-limit:
+    enabled: true
+    max-body-bytes: 65536
+
+logging:
+  level:
+    root: INFO

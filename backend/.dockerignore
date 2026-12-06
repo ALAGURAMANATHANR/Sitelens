@@ -1,0 +1,9 @@
+target/
+data/
+.env
+.env.*
+*.log
+*.class
+.idea/
+.vscode/
+Dockerfile

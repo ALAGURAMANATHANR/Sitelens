@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="SiteLens is a professional SEO site audit platform. Crawl, diagnose and fix technical SEO issues, then track rankings and backlinks from one workspace."
+    />
+    <meta name="theme-color" content="#090A0F" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>SiteLens — Analyze. Optimize. Rank.</title>
+    <!--
+      Anti-FOUC: applies the persisted theme (defaulting to the Jasper dark canvas) to
+      <html> before the first paint, so the correct colour scheme is never flashed and swapped.
+    -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('sitelens.theme');
+          var theme = stored === 'light' || stored === 'dark' || stored === 'system'
+            ? stored
+            : 'dark';
+          var resolved = theme === 'system'
+            ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+            : theme;
+          var root = document.documentElement;
+          root.classList.toggle('dark', resolved === 'dark');
+          root.dataset.theme = theme;
+          root.style.colorScheme = resolved;
+        } catch (e) {
+          var root = document.documentElement;
+          root.classList.add('dark');
+          root.dataset.theme = 'dark';
+          root.style.colorScheme = 'dark';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

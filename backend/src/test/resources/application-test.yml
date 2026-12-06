@@ -1,0 +1,42 @@
+spring:
+  datasource:
+    # NON_KEYWORDS=POSITION is required so the "position" column is not parsed as a
+    # reserved word in H2's PostgreSQL compatibility mode.
+    url: jdbc:h2:mem:seo-test-shared;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1;NON_KEYWORDS=POSITION
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  flyway:
+    enabled: true
+
+app:
+  auth:
+    jwt-secret: ${APP_JWT_SECRET:}
+    access-token-minutes: 15
+    refresh-family-days: 7
+    password-reset-minutes: 60
+    rate-limit:
+      login-attempts: 5
+      login-window-seconds: 900
+      register-attempts: 5
+      register-window-seconds: 3600
+      reset-attempts: 3
+      reset-window-seconds: 3600
+  dataforseo:
+    login: ""
+    password: ""
+  openai:
+    api-key: ""
+    model: gpt-4o-mini
+    base-url: https://api.openai.com/v1
+  pagespeed:
+    api-key: ""
+  # Tests run fully offline and assert behaviour directly, so the per-IP rate limiter
+  # is disabled to keep suites deterministic. Provider credentials are intentionally
+  # blank so "not configured" paths are exercised.
+  rate-limit:
+    enabled: false
+    max-body-bytes: 65536
