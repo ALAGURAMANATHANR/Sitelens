@@ -467,5 +467,3 @@ before first paint to avoid a flash of the wrong theme.
   browser with `localStorage`; clearing storage or changing browsers resets it, and
   unlocking does not create an account or protect the API. The API itself is protected by
   validation, rate limiting and request caps as described above.
-#   S i t e l e n s  
- 
