@@ -35,11 +35,15 @@ and a Spring Boot API.
 ```
 seo/
 ├── docs/API.md                       # Authoritative API contract
+├── docs/HANDOFF.md                   # Client sale/transfer checklist
 ├── docs/RANK_TRACKER.md              # Rank-checker architecture and operations
 ├── database/migrations/              # SQL schema (PostgreSQL / Supabase)
 ├── backend/                          # Spring Boot service
+│   ├── .env.example                  # Backend config placeholders (no secrets)
 │   └── src/main/resources/db/migration/V1__initial_schema.sql
 ├── frontend/                         # React + Vite dashboard
+│   └── .env.example                  # Public VITE_* only
+├── .env.example                      # Compose / shared placeholders
 ├── docker-compose.yml                # PostgreSQL + backend + nginx dashboard
 └── .github/workflows/ci.yml          # Backend tests and frontend checks
 ```
