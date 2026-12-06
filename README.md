@@ -35,7 +35,11 @@ and a Spring Boot API.
 ```
 seo/
 ├── docs/API.md                       # Authoritative API contract
+├── docs/SECURITY.md                  # JWT/OAuth, validation, secrets, rate limits
 ├── docs/RANK_TRACKER.md              # Rank-checker architecture and operations
+├── scripts/security-check.sh         # Secret/hygiene smoke check for CI
+├── .env.example                      # Compose placeholders (no secrets)
+
 ├── database/migrations/              # SQL schema (PostgreSQL / Supabase)
 ├── backend/                          # Spring Boot service
 │   └── src/main/resources/db/migration/V1__initial_schema.sql
@@ -467,5 +471,3 @@ before first paint to avoid a flash of the wrong theme.
   browser with `localStorage`; clearing storage or changing browsers resets it, and
   unlocking does not create an account or protect the API. The API itself is protected by
   validation, rate limiting and request caps as described above.
-#   S i t e l e n s  
- 

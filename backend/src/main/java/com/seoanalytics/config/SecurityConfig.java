@@ -22,8 +22,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.jwt.JwtClaimValidator;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
@@ -75,7 +75,14 @@ public class SecurityConfig {
     @Bean
     JwtDecoder supabaseJwtDecoder(AuthProperties properties) {
         String jwksUrl = properties.supabase().jwksUrl();
-        String issuer = properties.supabase().url().replaceAll("/+$", "") + "/auth/v1";
+        String supabaseUrl = properties.supabase().url();
+        if (jwksUrl == null || jwksUrl.isBlank() || supabaseUrl == null || supabaseUrl.isBlank()) {
+            // Local/dev without Supabase: email/password JWT still works; Google path stays off.
+            return token -> {
+                throw new JwtException("Supabase JWT verification is not configured.");
+            };
+        }
+        String issuer = supabaseUrl.replaceAll("/+$", "") + "/auth/v1";
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(jwksUrl)
             .jwsAlgorithms(algorithms -> {
                 algorithms.add(SignatureAlgorithm.ES256);
