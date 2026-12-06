@@ -81,6 +81,7 @@ Module READMEs live next to the code (`backend/`, `frontend/src/`, `database/`).
 | [`docs/DATABASE.md`](docs/DATABASE.md) | Postgres, Flyway, deploy |
 | [`docs/SECURITY.md`](docs/SECURITY.md) | Validation, secrets, rate limits |
 | [`docs/HANDOFF.md`](docs/HANDOFF.md) | Client transfer checklist |
+| [`docs/REPO_HYGIENE.md`](docs/REPO_HYGIENE.md) | `main`-only; ignore build/runtime junk |
 | [`docs/README.md`](docs/README.md) | Full docs index |
 | [`backend/README.md`](backend/README.md) | API setup |
 | [`frontend/README.md`](frontend/README.md) | UI setup |

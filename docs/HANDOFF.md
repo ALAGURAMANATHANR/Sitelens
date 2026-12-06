@@ -81,6 +81,9 @@ coverage/
 
 # Runtime / local DB files
 data/
+backend/data/
+*.mv.db
+*.trace.db
 *.log
 
 # OS / IDE

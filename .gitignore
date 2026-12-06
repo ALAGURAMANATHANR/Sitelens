@@ -26,5 +26,8 @@ backend/target/
 npm-debug.log*
 vite.log
 
-# Runtime data (embedded H2 fallback database)
+# Runtime data (embedded H2 fallback database — never commit)
 data/
+backend/data/
+*.mv.db
+*.trace.db
