@@ -16,4 +16,4 @@ Route-level screens. Landing (`LandingPage.tsx`) and `NotFoundPage.tsx` live her
 | `security-semgrep/` | `/security-semgrep` |
 | `reports/` | `/reports` |
 | `settings/` | `/settings` |
-| `NotFoundPage.tsx` | unmatched paths |
+| `not-found/` | unmatched paths (branded 404) |

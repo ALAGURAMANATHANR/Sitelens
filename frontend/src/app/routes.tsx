@@ -26,7 +26,7 @@ import { RankCheckerPage } from '../pages/rank-checker/RankCheckerPage';
 import { ReportsPage } from '../pages/reports/ReportsPage';
 import { SecuritySemgrepPage } from '../pages/security-semgrep/SecuritySemgrepPage';
 import { SettingsPage } from '../pages/settings/SettingsPage';
-import { NotFoundPage } from '../pages/NotFoundPage';
+import { NotFoundPage } from '../pages/not-found';
 
 export type NavGroup = 'workspace' | 'tools' | 'account';
 
