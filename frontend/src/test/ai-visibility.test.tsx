@@ -2,7 +2,6 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AuthGatekeeperProvider } from '../components/gate/AuthGatekeeper';
 import { AiVisibilityPage } from '../pages/ai-visibility/AiVisibilityPage';
 import type { AiVisibilityResponse } from '../types/api';
 
@@ -79,9 +78,7 @@ describe('AiVisibilityPage', () => {
 
     render(
       <MemoryRouter>
-        <AuthGatekeeperProvider>
-          <AiVisibilityPage />
-        </AuthGatekeeperProvider>
+                  <AiVisibilityPage />
       </MemoryRouter>,
     );
 
@@ -105,9 +102,7 @@ describe('AiVisibilityPage', () => {
 
     render(
       <MemoryRouter>
-        <AuthGatekeeperProvider>
-          <AiVisibilityPage />
-        </AuthGatekeeperProvider>
+                  <AiVisibilityPage />
       </MemoryRouter>,
     );
 

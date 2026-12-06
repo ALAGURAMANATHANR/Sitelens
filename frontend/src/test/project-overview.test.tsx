@@ -2,7 +2,6 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AuthGatekeeperProvider } from '../components/gate/AuthGatekeeper';
 import { ProjectOverview } from '../pages/dashboard/ProjectOverview';
 import { api } from '../services/api/endpoints';
 
@@ -30,9 +29,7 @@ describe('ProjectOverview', () => {
     const onCreated = vi.fn();
     render(
       <MemoryRouter>
-        <AuthGatekeeperProvider>
-          <ProjectOverview onCreated={onCreated} />
-        </AuthGatekeeperProvider>
+                  <ProjectOverview onCreated={onCreated} />
       </MemoryRouter>,
     );
 

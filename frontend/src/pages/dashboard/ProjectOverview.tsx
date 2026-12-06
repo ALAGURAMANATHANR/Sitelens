@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowUpRight, Check, ChevronDown, CircleHelp, Globe2, LoaderCircle, Plus, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useAuthGatekeeper } from '../../components/gate/AuthGatekeeper';
 import { Button, buttonVariants } from '../../components/ui/button';
 import { Card, CardContent } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
@@ -46,7 +45,6 @@ function hostFor(value: string): string {
 }
 
 export function ProjectOverview({ onCreated }: { onCreated: () => void }): JSX.Element {
-  const { gate } = useAuthGatekeeper();
   const [projects, setProjects] = useState<Project[]>(readProjects);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [domain, setDomain] = useState('');
@@ -87,42 +85,39 @@ export function ProjectOverview({ onCreated }: { onCreated: () => void }): JSX.E
     const projectName = name.trim() || hostFor(targetUrl);
     setPendingName(projectName);
     setSubmitting(true);
-    const allowed = await gate(async () => {
-      try {
-        const report: AuditReport = await api.createAudit({ url: targetUrl });
-        const project: Project = {
-          id: report.id,
-          name: projectName,
-          url: report.finalUrl || report.url,
-          auditId: report.id,
-          siteHealth: report.seoScore,
-          checkedAt: report.checkedAt,
-          competitorUrl: competitorsEnabled && competitorUrl.trim() ? competitorUrl.trim() : null,
-          shareWhenCreated,
-        };
-        setProjects((current) => {
-          const next = [project, ...current.filter((item) => item.url !== project.url)];
-          try {
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-          } catch {
-            // Keep the project available in this page when storage is unavailable.
-          }
-          return next;
-        });
-        setDialogOpen(false);
-        setDomain('');
-        setName('');
-        setCompetitorUrl('');
-        setCompetitorsEnabled(false);
-        setShareWhenCreated(false);
-        onCreated();
-      } catch (error) {
-        setSubmitError(toApiError(error).message);
-      }
-    });
+    try {
+      const report: AuditReport = await api.createAudit({ url: targetUrl });
+      const project: Project = {
+        id: report.id,
+        name: projectName,
+        url: report.finalUrl || report.url,
+        auditId: report.id,
+        siteHealth: report.seoScore,
+        checkedAt: report.checkedAt,
+        competitorUrl: competitorsEnabled && competitorUrl.trim() ? competitorUrl.trim() : null,
+        shareWhenCreated,
+      };
+      setProjects((current) => {
+        const next = [project, ...current.filter((item) => item.url !== project.url)];
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // Keep the project available in this page when storage is unavailable.
+        }
+        return next;
+      });
+      setDialogOpen(false);
+      setDomain('');
+      setName('');
+      setCompetitorUrl('');
+      setCompetitorsEnabled(false);
+      setShareWhenCreated(false);
+      onCreated();
+    } catch (error) {
+      setSubmitError(toApiError(error).message);
+    }
     setSubmitting(false);
     setPendingName(null);
-    if (!allowed) setSubmitError(null);
   };
 
   return (

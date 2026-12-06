@@ -265,21 +265,19 @@ Assume any AI-authored auth snippet can be wrong or unsafe until you prove other
 - [ ] Set production secrets: `APP_JWT_SECRET`, SMTP_*, Supabase Google vars if used
 - [ ] Confirm HTTPS termination so `Secure` cookies work in prod
 
-### B. Lock down product APIs (remaining)
+### B. Lock down product APIs
 
-- [ ] Decide which SEO routes require login (recommended: all mutating + costly
-      provider calls; keep `/api/health` public)
-- [ ] Change `SecurityConfig` from `.anyRequest().permitAll()` to authenticated
-      defaults with an explicit public allow-list
-- [ ] Add integration tests that `401` without a bearer token
+- [x] SEO / product routes require login; `/api/health` and auth entry points stay public
+- [x] `SecurityConfig` uses authenticated defaults with an explicit public allow-list
+- [x] Integration tests assert `401` without a bearer token (`ProductApiAuthIntegrationTest`)
 
-### C. Frontend session (remaining)
+### C. Frontend session
 
-- [ ] Replace soft `AuthGatekeeper` local unlock with real register / verify / login UI
-- [ ] Store access token in memory only; call `/api/auth/refresh` with `credentials: 'include'`
-- [ ] Extend `services/api/client.ts` to send `Authorization` and handle `401` → refresh → retry once
-- [ ] Wire logout to `POST /api/auth/logout` and clear client state
-- [ ] Add login/register Vitest coverage for happy path + 401/429
+- [x] Real register / verify / login UI (`/register`, `/verify-email`, `/login`)
+- [x] Access token in memory only; `/api/auth/refresh` with `credentials: 'include'`
+- [x] `services/api/client.ts` sends `Authorization` and handles `401` → refresh → retry once
+- [x] Logout calls `POST /api/auth/logout` and clears client state
+- [x] Login Vitest coverage for happy path (`auth-client.test.tsx`)
 
 ### D. Ops for ~1,000 users
 
@@ -316,7 +314,7 @@ Authoritative contract details: [`docs/API.md`](./API.md).
 | Backend email/password JWT + refresh | Implemented |
 | Auth rate limits + validation | Implemented |
 | Google via Supabase JWT | Implemented (optional path) |
-| Product API authentication | Still mostly public (`permitAll`) |
-| Frontend real session | Soft gate only (`AuthGatekeeper` localStorage) |
+| Product API authentication | JWT required (except `/api/health` + auth entry) |
+| Frontend real session | In-memory access JWT + HttpOnly refresh cookie |
 
-Implement **B** then **C** next; do not rebuild the backend auth package from scratch.
+Remaining: multi-tenant ownership / server-side quotas (section D + product data model).

@@ -19,6 +19,7 @@ function renderLanding() {
     <MemoryRouter initialEntries={['/']}>
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<LocationProbe />} />
         <Route path="/audits/new" element={<LocationProbe />} />
       </Routes>
     </MemoryRouter>,
@@ -59,7 +60,7 @@ describe('LandingPage', () => {
     await user.click(screen.getByRole('button', { name: /run free audit/i }));
 
     expect(screen.getByTestId('location')).toHaveTextContent(
-      '/audits/new?url=https%3A%2F%2Fexample.com&run=1',
+      '/login?next=%2Faudits%2Fnew%3Furl%3Dhttps%253A%252F%252Fexample.com%26run%3D1',
     );
   });
 

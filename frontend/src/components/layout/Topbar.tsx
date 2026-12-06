@@ -1,8 +1,9 @@
-import { Check, Menu, Monitor, Moon, Plus, RefreshCw, Search, Sun } from 'lucide-react';
+import { Check, LogOut, Menu, Monitor, Moon, Plus, RefreshCw, Search, Sun } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { getPageMeta, showsAuditSearch } from '../../app/routes';
 import { useTheme, type ThemePreference } from '../../app/providers/ThemeProvider';
+import { useAuth } from '../../state/auth/AuthProvider';
 import { useShell } from './AppShell';
 import { cn } from '../../utils/utils';
 import { Button, buttonVariants } from '../ui/button';
@@ -133,9 +134,16 @@ function ProviderChip(): JSX.Element {
 
 export function Topbar(): JSX.Element {
   const location = useLocation();
+  const navigate = useNavigate();
   const meta = getPageMeta(location.pathname);
   const { setMobileOpen, auditQuery, setAuditQuery, refresh } = useShell();
+  const { user, logout } = useAuth();
   const searchEnabled = showsAuditSearch(location.pathname);
+
+  const onLogout = async () => {
+    await logout();
+    navigate('/login', { replace: true });
+  };
 
   return (
     <header className="app-topbar sticky top-0 z-30 border-b border-border/80">
@@ -188,6 +196,22 @@ export function Topbar(): JSX.Element {
             <RefreshCw aria-hidden="true" className="h-4 w-4" />
           </Button>
           <ThemeToggle />
+          {user && (
+            <div className="hidden items-center gap-2 sm:flex">
+              <span className="max-w-[10rem] truncate text-xs text-muted" title={user.email}>
+                {user.email}
+              </span>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => void onLogout()}
+                aria-label="Sign out"
+                title="Sign out"
+              >
+                <LogOut aria-hidden="true" className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </header>

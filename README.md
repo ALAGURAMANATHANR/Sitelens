@@ -60,7 +60,7 @@ Schema changes: add `V{n}__….sql` under [`database/migrations/`](database/migr
 - **Backlinks / authority** — provider-attributed metrics (measured or labeled estimates)
 - **AI visibility, competitors, performance, security posture, reports**
 
-Auth APIs exist under `/api/auth`. Most SEO endpoints are still public today; the UI soft gate is browser-only (`localStorage`), not real login. See roadmap in the architecture doc.
+Auth: register/login under `/api/auth`. Product SEO APIs require a Bearer access JWT; the UI keeps the token in memory and refreshes via the HttpOnly cookie. `/api/health` stays public.
 
 ## Repository
 

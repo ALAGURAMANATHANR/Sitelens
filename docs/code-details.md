@@ -74,17 +74,17 @@ Spring Boot API (:8081)
 | Piece | Behavior today |
 | --- | --- |
 | Register / verify / login / refresh / logout / password reset | Implemented under `/api/auth` |
-| Access JWT | ~15 minutes, Bearer |
+| Access JWT | ~15 minutes, Bearer (browser memory only) |
 | Refresh | HttpOnly cookie, rotated, path `/api/auth` |
 | Google | Optional via Supabase (`GET /api/auth/google` + JWKS verify) |
 | `/api/auth/me` | Requires authentication |
-| Most SEO endpoints | **Public** (`SecurityConfig` `.anyRequest().permitAll()`) |
-| Frontend gate | Soft `AuthGatekeeper`: 3 free analyses in `localStorage` — **not** real auth |
+| Product SEO endpoints | **JWT required** (`.anyRequest().authenticated()`); `/api/health` public |
+| Frontend | `AuthProvider` + `/login` `/register` `/verify-email`; `RequireAuth` wraps workspace |
 
 #### Planned / Roadmap (not shipped)
 
-- Require JWT on product SEO routes (keep `/api/health` public).
-- Replace soft gate with real register/login + in-memory access token and refresh cookie handling.
+- Per-user ownership / quotas on audits and ranks (multi-tenant rows).
+- Optional server-enforced free tier (never browser-only).
 
 ---
 

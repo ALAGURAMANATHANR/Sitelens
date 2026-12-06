@@ -2,14 +2,20 @@ package com.seoanalytics;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.seoanalytics.support.TestAuthSupport;
+import com.seoanalytics.support.TestAuthSupport.AuthenticatedUser;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -24,19 +30,27 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * End-to-end HTTP tests against the real Spring context (H2 + Flyway from
- * {@code database/migrations/}). No outbound network calls are made: invalid inputs
- * are rejected before any fetch happens.
+ * {@code database/migrations/}). Product routes require a Bearer access JWT.
+ * No outbound network calls are made: invalid inputs are rejected before any fetch.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class ApiIntegrationTest {
 
-    @Autowired
-    private MockMvc mockMvc;
+    @Autowired private MockMvc mockMvc;
+    @Autowired private ObjectMapper objectMapper;
+    @Autowired private TestAuthSupport auth;
 
-    @Autowired
-    private ObjectMapper objectMapper;
+    @MockBean private JwtDecoder supabaseJwtDecoder;
+
+    private RequestPostProcessor bearer;
+
+    @BeforeEach
+    void authenticate() {
+        AuthenticatedUser user = auth.createVerifiedUser();
+        bearer = auth.bearer(user);
+    }
 
     @Test
     void contextLoadsAndSchemaIsApplied() {
@@ -54,7 +68,7 @@ class ApiIntegrationTest {
 
     @Test
     void overviewIsZeroedOnAnEmptyDatabase() throws Exception {
-        mockMvc.perform(get("/api/overview"))
+        mockMvc.perform(get("/api/overview").with(bearer))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalAudits").value(0))
                 .andExpect(jsonPath("$.scoreDistribution.length()").value(4))
@@ -65,7 +79,7 @@ class ApiIntegrationTest {
 
     @Test
     void providersEndpointReportsConfigurationAndEstimateProvenance() throws Exception {
-        mockMvc.perform(get("/api/providers"))
+        mockMvc.perform(get("/api/providers").with(bearer))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.providers.length()").value(5))
                 .andExpect(jsonPath("$.openai.estimates").value(true))
@@ -80,7 +94,7 @@ class ApiIntegrationTest {
 
     @Test
     void blankAuditUrlIsRejectedWithValidationDetails() throws Exception {
-        mockMvc.perform(post("/api/audits")
+        mockMvc.perform(post("/api/audits").with(bearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"url\":\"\"}"))
                 .andExpect(status().isBadRequest())
@@ -90,7 +104,7 @@ class ApiIntegrationTest {
 
     @Test
     void malformedRequestBodyIsRejected() throws Exception {
-        mockMvc.perform(post("/api/audits")
+        mockMvc.perform(post("/api/audits").with(bearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{not-json"))
                 .andExpect(status().isBadRequest())
@@ -99,19 +113,19 @@ class ApiIntegrationTest {
 
     @Test
     void ssrfUrlsAreRejected() throws Exception {
-        mockMvc.perform(post("/api/audits")
+        mockMvc.perform(post("/api/audits").with(bearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"url\":\"http://127.0.0.1:8080/admin\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("URL_NOT_ALLOWED"));
 
-        mockMvc.perform(post("/api/audits")
+        mockMvc.perform(post("/api/audits").with(bearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"url\":\"http://169.254.169.254/latest/meta-data/\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("URL_NOT_ALLOWED"));
 
-        mockMvc.perform(post("/api/audits")
+        mockMvc.perform(post("/api/audits").with(bearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"url\":\"file:///etc/passwd\"}"))
                 .andExpect(status().isBadRequest())
@@ -120,13 +134,13 @@ class ApiIntegrationTest {
 
     @Test
     void securityScanRejectsUnsafeUrlsBeforeFetching() throws Exception {
-        mockMvc.perform(post("/api/security/scan")
+        mockMvc.perform(post("/api/security/scan").with(bearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"url\":\"http://127.0.0.1:8080/admin\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("URL_NOT_ALLOWED"));
 
-        mockMvc.perform(post("/api/security/scan")
+        mockMvc.perform(post("/api/security/scan").with(bearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"url\":\"\"}"))
                 .andExpect(status().isBadRequest())
@@ -135,21 +149,21 @@ class ApiIntegrationTest {
 
     @Test
     void unknownAuditIdReturns404() throws Exception {
-        mockMvc.perform(get("/api/audits/does-not-exist"))
+        mockMvc.perform(get("/api/audits/does-not-exist").with(bearer))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error.code").value("NOT_FOUND"));
     }
 
     @Test
     void unknownKeywordHistoryReturns404() throws Exception {
-        mockMvc.perform(get("/api/keywords/k_0000000000000000/history"))
+        mockMvc.perform(get("/api/keywords/k_0000000000000000/history").with(bearer))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error.code").value("NOT_FOUND"));
     }
 
     @Test
     void invalidHistoryRangeIsRejectedBeforeLookup() throws Exception {
-        mockMvc.perform(get("/api/keywords/k_0000000000000000/history")
+        mockMvc.perform(get("/api/keywords/k_0000000000000000/history").with(bearer)
                         .param("from", "2026-10-16T00:00:00Z")
                         .param("to", "2026-10-15T00:00:00Z"))
                 .andExpect(status().isBadRequest())
@@ -160,7 +174,7 @@ class ApiIntegrationTest {
 
     @Test
     void serpOverviewIsEmptyAndZeroedOnAnEmptyDatabase() throws Exception {
-        mockMvc.perform(get("/api/serp/overview"))
+        mockMvc.perform(get("/api/serp/overview").with(bearer))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.trackedKeywords").value(0))
                 .andExpect(jsonPath("$.found").value(0))
@@ -173,7 +187,7 @@ class ApiIntegrationTest {
 
     @Test
     void checkNowQueuesAndReportsStructuredProviderFailure() throws Exception {
-        MvcResult accepted = mockMvc.perform(post("/api/keywords/check-now")
+        MvcResult accepted = mockMvc.perform(post("/api/keywords/check-now").with(bearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"keyword\":\"seo tools\",\"domain\":\"example.com\",\"location\":\"2840\","
                                 + "\"language\":\"en\",\"device\":\"Desktop\"}"))
@@ -197,7 +211,7 @@ class ApiIntegrationTest {
         Instant deadline = Instant.now().plus(Duration.ofSeconds(5));
         JsonNode job = null;
         while (Instant.now().isBefore(deadline)) {
-            MvcResult result = mockMvc.perform(get("/api/keywords/check-now/{jobId}", jobId))
+            MvcResult result = mockMvc.perform(get("/api/keywords/check-now/{jobId}", jobId).with(bearer))
                     .andExpect(status().isOk())
                     .andReturn();
             job = objectMapper.readTree(result.getResponse().getContentAsString());
@@ -212,14 +226,14 @@ class ApiIntegrationTest {
 
     @Test
     void trackedKeywordsListStartsEmpty() throws Exception {
-        mockMvc.perform(get("/api/keywords"))
+        mockMvc.perform(get("/api/keywords").with(bearer))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items").isArray());
     }
 
     @Test
     void domainRatingWithoutCredentialsReturnsProviderNotConfigured() throws Exception {
-        mockMvc.perform(post("/api/domain-rating")
+        mockMvc.perform(post("/api/domain-rating").with(bearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"domain\":\"example.com\"}"))
                 .andExpect(status().isServiceUnavailable())
@@ -232,31 +246,31 @@ class ApiIntegrationTest {
 
     @Test
     void openSeoEndpointsValidateRequestsAndRejectUnsafeHosts() throws Exception {
-        mockMvc.perform(post("/api/openseo/domain-overview")
+        mockMvc.perform(post("/api/openseo/domain-overview").with(bearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"domain\":\"\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("INVALID_REQUEST"));
 
-        mockMvc.perform(post("/api/openseo/domain-overview")
+        mockMvc.perform(post("/api/openseo/domain-overview").with(bearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"domain\":\"127.0.0.1\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("URL_NOT_ALLOWED"));
 
-        mockMvc.perform(post("/api/openseo/backlinks")
+        mockMvc.perform(post("/api/openseo/backlinks").with(bearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"domain\":\"127.0.0.1\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("URL_NOT_ALLOWED"));
 
-        mockMvc.perform(get("/api/openseo/domain-overview"))
+        mockMvc.perform(get("/api/openseo/domain-overview").with(bearer))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
     void keywordRankWithoutCredentialsReturnsProviderNotConfigured() throws Exception {
-        mockMvc.perform(post("/api/keyword-rank")
+        mockMvc.perform(post("/api/keyword-rank").with(bearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"keyword\":\"seo tools\",\"domain\":\"example.com\",\"location\":\"2840\","
                                 + "\"language\":\"en\",\"device\":\"Desktop\"}"))
@@ -269,7 +283,7 @@ class ApiIntegrationTest {
 
     @Test
     void invalidBoardIsRejectedWithFieldErrors() throws Exception {
-        mockMvc.perform(post("/api/keyword-rank")
+        mockMvc.perform(post("/api/keyword-rank").with(bearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"keyword\":\"\",\"domain\":\"\",\"location\":\"\",\"language\":\"\",\"device\":\"\"}"))
                 .andExpect(status().isBadRequest())
@@ -279,7 +293,7 @@ class ApiIntegrationTest {
 
     @Test
     void auditsListIsPaged() throws Exception {
-        mockMvc.perform(get("/api/audits").param("page", "0").param("size", "5"))
+        mockMvc.perform(get("/api/audits").with(bearer).param("page", "0").param("size", "5"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items").isArray())
                 .andExpect(jsonPath("$.size").value(5));

@@ -44,7 +44,7 @@ if (header != null && header.startsWith("Bearer ")) {
     .requestMatchers("/api/health").permitAll()
     // When ready:
     // .requestMatchers("/api/audits/**", "/api/keywords/**").authenticated()
-    .anyRequest().permitAll()) // tighten to .authenticated() for production lockdown
+    .anyRequest().authenticated()) // product SEO APIs require JWT
 ```
 
 ### OAuth (Google via Supabase)
@@ -206,7 +206,7 @@ Before merging any AI-authored auth/security change:
 
 - [ ] Change `SecurityConfig` so product routes require authentication (keep `/api/health` public)
 - [ ] Wire frontend: in-memory access token, `credentials: 'include'`, 401 → refresh → retry
-- [ ] Replace soft `AuthGatekeeper` localStorage unlock with real login/register UI
+- [x] Real login/register UI + in-memory access JWT (soft `AuthGatekeeper` removed)
 - [ ] Integration tests: product route → 401 without Bearer
 
 ### D. Ongoing

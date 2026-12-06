@@ -4,7 +4,6 @@ import { ExternalLink, Search, ShieldCheck } from 'lucide-react';
 import { api } from '../../services/api/endpoints';
 import { ApiError, isAbortError, toApiError } from '../../services/api/errors';
 import { waitForKeywordCheck } from '../../services/api/keywordJobs';
-import { AuthGatekeeperMeter, useAuthGatekeeper } from '../../components/gate/AuthGatekeeper';
 import { normalizeDomain, validateDomain, validateKeyword } from '../../utils/validation';
 import { useAsync } from '../../state/useAsync';
 import { usePageRefresh, useShell } from '../../components/layout/AppShell';
@@ -118,7 +117,6 @@ export function RankCheckerPage(): JSX.Element {
   const [result, setResult] = useState<KeywordRankResponse | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const controllerRef = useRef<AbortController | null>(null);
-  const { gate } = useAuthGatekeeper();
 
   useEffect(() => () => controllerRef.current?.abort(), []);
 
@@ -127,7 +125,6 @@ export function RankCheckerPage(): JSX.Element {
   const configError = serverError?.code === 'PROVIDER_NOT_CONFIGURED' ? serverError : null;
 
   const runCheck = async (payload: KeywordRankRequest) => {
-    const allowed = await gate(async () => {
       controllerRef.current?.abort();
       const controller = new AbortController();
       controllerRef.current = controller;
@@ -144,11 +141,6 @@ export function RankCheckerPage(): JSX.Element {
       } finally {
         if (!controller.signal.aborted) setSubmitting(false);
       }
-    });
-    if (!allowed) {
-      setSubmitting(false);
-      setResult(null);
-    }
   };
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -302,7 +294,6 @@ export function RankCheckerPage(): JSX.Element {
               <Button type="submit" variant="brand" loading={submitting}>
                 {submitting ? 'Checking ranking…' : 'Check ranking'}
               </Button>
-              <AuthGatekeeperMeter />
             </div>
           </form>
         </CardContent>

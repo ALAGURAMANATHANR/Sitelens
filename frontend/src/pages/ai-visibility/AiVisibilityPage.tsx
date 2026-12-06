@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import { api } from '../../services/api/endpoints';
 import { ApiError, toApiError } from '../../services/api/errors';
-import { AuthGatekeeperMeter, useAuthGatekeeper } from '../../components/gate/AuthGatekeeper';
 import { validateAuditUrl } from '../../utils/validation';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { AiCrawlerMatrix } from '../../components/ai/AiCrawlerMatrix';
@@ -39,7 +38,6 @@ const ENGINE_TONE: Record<string, 'success' | 'warning' | 'neutral'> = {
 };
 
 export function AiVisibilityPage(): JSX.Element {
-  const { gate } = useAuthGatekeeper();
   const [url, setUrl] = useState('');
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [result, setResult] = useState<ResultState>({ status: 'idle' });
@@ -53,16 +51,13 @@ export function AiVisibilityPage(): JSX.Element {
   };
 
   const runCheck = async (target: string) => {
-    const allowed = await gate(async () => {
-      setResult({ status: 'loading' });
-      try {
-        const data = await api.aiVisibility({ url: target });
-        setResult({ status: 'success', data });
-      } catch (error) {
-        setResult({ status: 'error', error: toApiError(error) });
-      }
-    });
-    if (!allowed) setResult({ status: 'idle' });
+    setResult({ status: 'loading' });
+    try {
+      const data = await api.aiVisibility({ url: target });
+      setResult({ status: 'success', data });
+    } catch (error) {
+      setResult({ status: 'error', error: toApiError(error) });
+    }
   };
 
   return (
@@ -121,7 +116,6 @@ export function AiVisibilityPage(): JSX.Element {
                 </p>
               )}
             </div>
-            <AuthGatekeeperMeter />
           </form>
         </CardContent>
       </Card>

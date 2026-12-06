@@ -171,7 +171,7 @@ export function LandingPage(): JSX.Element {
     const validation = validateAuditUrl(absolute);
     setError(validation);
     if (validation) return;
-    navigate(`/audits/new?url=${encodeURIComponent(absolute)}&run=1`);
+    navigate(`/login?next=${encodeURIComponent(`/audits/new?url=${encodeURIComponent(absolute)}&run=1`)}`);
   };
 
   return (
@@ -197,10 +197,15 @@ export function LandingPage(): JSX.Element {
             Why SiteLens
           </a>
         </nav>
-        <Link to="/dashboard" className={buttonVariants({ variant: 'outline', size: 'sm', className: 'h-10' })}>
-          Open workspace
-          <ArrowRight aria-hidden="true" className="h-4 w-4" />
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link to="/login" className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'h-10' })}>
+            Sign in
+          </Link>
+          <Link to="/register" className={buttonVariants({ variant: 'brand', size: 'sm', className: 'h-10' })}>
+            Get started
+            <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </Link>
+        </div>
       </header>
 
       <main className="relative z-10">
@@ -485,17 +490,17 @@ export function LandingPage(): JSX.Element {
               </p>
               <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
                 <Link
-                  to="/audits/new"
+                  to="/register"
                   className={buttonVariants({ variant: 'secondary', size: 'lg', className: 'border-border bg-background text-foreground hover:bg-surface-elevated' })}
                 >
-                  Start a site audit
+                  Create a free account
                   <ArrowRight aria-hidden="true" className="h-4 w-4" />
                 </Link>
                 <Link
-                  to="/dashboard"
+                  to="/login"
                   className={buttonVariants({ variant: 'outline', size: 'lg', className: 'border-primary-foreground/40 text-primary-foreground hover:bg-primary-foreground/10' })}
                 >
-                  Explore the dashboard
+                  Sign in to workspace
                 </Link>
               </div>
             </div>

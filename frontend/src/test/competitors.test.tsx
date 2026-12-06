@@ -2,7 +2,6 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AuthGatekeeperProvider } from '../components/gate/AuthGatekeeper';
 import { CompetitorsPage } from '../pages/competitors/CompetitorsPage';
 
 beforeEach(() => {
@@ -21,9 +20,7 @@ describe('CompetitorsPage', () => {
 
     render(
       <MemoryRouter>
-        <AuthGatekeeperProvider>
-          <CompetitorsPage />
-        </AuthGatekeeperProvider>
+                  <CompetitorsPage />
       </MemoryRouter>,
     );
 
@@ -41,9 +38,7 @@ describe('CompetitorsPage', () => {
 
     render(
       <MemoryRouter>
-        <AuthGatekeeperProvider>
-          <CompetitorsPage />
-        </AuthGatekeeperProvider>
+                  <CompetitorsPage />
       </MemoryRouter>,
     );
 

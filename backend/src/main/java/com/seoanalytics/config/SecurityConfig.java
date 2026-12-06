@@ -56,13 +56,18 @@ public class SecurityConfig {
                     objectMapper.writeValue(response.getOutputStream(), body);
                 }))
                 .authorizeHttpRequests(authorize -> authorize
+                        // Ops / CORS preflight — never require a session.
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers("/api/health").permitAll()
+                        // Public auth entry points (refresh uses HttpOnly cookie).
                         .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/refresh",
                                 "/api/auth/logout", "/api/auth/password-reset/request",
                                 "/api/auth/password-reset/confirm", "/api/auth/verify-email",
                                 "/api/auth/verify-email/resend", "/api/auth/google").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
                         .requestMatchers("/api/auth/**").denyAll()
-                        .anyRequest().permitAll())
+                        // Product SEO APIs require a valid access JWT (or Supabase Google JWT).
+                        .anyRequest().authenticated())
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

@@ -10,6 +10,8 @@ export const ERROR_CODES = [
   'UPSTREAM_FETCH_FAILED',
   'NOT_FOUND',
   'RATE_LIMITED',
+  'AUTHENTICATION_REQUIRED',
+  'AUTHENTICATION_FAILED',
   'PROVIDER_NOT_CONFIGURED',
   'PROVIDER_TIMEOUT',
   'PROVIDER_QUOTA_EXCEEDED',
@@ -55,6 +57,8 @@ export function isApiError(value: unknown): value is ApiError {
 
 const STATUS_FALLBACK_CODES: Record<number, string> = {
   400: 'INVALID_REQUEST',
+  401: 'AUTHENTICATION_REQUIRED',
+  403: 'AUTHENTICATION_FAILED',
   404: 'NOT_FOUND',
   413: 'INVALID_REQUEST',
   429: 'RATE_LIMITED',
@@ -149,6 +153,10 @@ export function describeErrorCode(code: string): string | null {
       return 'The requested resource does not exist.';
     case 'RATE_LIMITED':
       return 'Too many requests — please wait a moment and try again.';
+    case 'AUTHENTICATION_REQUIRED':
+      return 'Sign in to continue.';
+    case 'AUTHENTICATION_FAILED':
+      return 'Authentication failed. Sign in again.';
     case 'PROVIDER_NOT_CONFIGURED':
       return 'Provider credentials are not configured on the backend.';
     case 'PROVIDER_TIMEOUT':

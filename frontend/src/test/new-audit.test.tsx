@@ -2,15 +2,12 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AuthGatekeeperProvider } from '../components/gate/AuthGatekeeper';
 import { NewAuditPage } from '../pages/audits/NewAuditPage';
 
 function renderPage() {
   return render(
     <MemoryRouter>
-      <AuthGatekeeperProvider>
-        <NewAuditPage />
-      </AuthGatekeeperProvider>
+              <NewAuditPage />
     </MemoryRouter>,
   );
 }

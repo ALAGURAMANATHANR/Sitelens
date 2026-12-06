@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import { api } from '../../services/api/endpoints';
 import { ApiError, toApiError } from '../../services/api/errors';
-import { AuthGatekeeperMeter, useAuthGatekeeper } from '../../components/gate/AuthGatekeeper';
 import { validateAuditUrl } from '../../utils/validation';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { CrawlerStatusBadge } from '../../components/ai/AiCrawlerMatrix';
@@ -44,7 +43,6 @@ interface FieldErrors {
 const EMPTY_ERRORS: FieldErrors = { competitors: [null, null, null] };
 
 export function CompetitorsPage(): JSX.Element {
-  const { gate } = useAuthGatekeeper();
   const [primary, setPrimary] = useState('');
   const [competitors, setCompetitors] = useState<string[]>(['', '', '']);
   const [errors, setErrors] = useState<FieldErrors>(EMPTY_ERRORS);
@@ -60,16 +58,13 @@ export function CompetitorsPage(): JSX.Element {
   };
 
   const runBenchmark = async (primaryUrl: string, competitorUrls: string[]) => {
-    const allowed = await gate(async () => {
-      setResult({ status: 'loading' });
-      try {
-        const data = await api.benchmarkCompetitors({ primaryUrl, competitorUrls });
-        setResult({ status: 'success', data });
-      } catch (error) {
-        setResult({ status: 'error', error: toApiError(error) });
-      }
-    });
-    if (!allowed) setResult({ status: 'idle' });
+    setResult({ status: 'loading' });
+    try {
+      const data = await api.benchmarkCompetitors({ primaryUrl, competitorUrls });
+      setResult({ status: 'success', data });
+    } catch (error) {
+      setResult({ status: 'error', error: toApiError(error) });
+    }
   };
 
   return (
@@ -173,7 +168,6 @@ export function CompetitorsPage(): JSX.Element {
                 )}
               </Button>
             </div>
-            <AuthGatekeeperMeter />
           </form>
         </CardContent>
       </Card>

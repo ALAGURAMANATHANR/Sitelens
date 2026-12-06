@@ -19,7 +19,6 @@ import {
 } from 'lucide-react';
 import { api } from '../../services/api/endpoints';
 import { ApiError, describeErrorCode, toApiError } from '../../services/api/errors';
-import { AuthGatekeeperMeter, useAuthGatekeeper } from '../../components/gate/AuthGatekeeper';
 import { validateAuditUrl } from '../../utils/validation';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Alert } from '../../components/ui/alert';
@@ -53,7 +52,6 @@ type AuditRun = { status: 'idle' } | { status: 'running' } | { status: 'error'; 
 export function NewAuditPage(): JSX.Element {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { gate } = useAuthGatekeeper();
   const [url, setUrl] = useState('');
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [run, setRun] = useState<AuditRun>({ status: 'idle' });
@@ -87,40 +85,33 @@ export function NewAuditPage(): JSX.Element {
       setProgress(0);
       if (validationMessage) return;
 
-      const allowed = await gate(async () => {
-        setRun({ status: 'running' });
-        setProgress(4);
-        stopTimer();
-        timerRef.current = window.setInterval(() => {
-          setProgress((current) => {
-            if (current >= 94) return current;
-            const increment = current < 40 ? 3 : current < 70 ? 2 : 1;
-            return Math.min(94, current + increment);
-          });
-        }, 650);
+      setRun({ status: 'running' });
+      setProgress(4);
+      stopTimer();
+      timerRef.current = window.setInterval(() => {
+        setProgress((current) => {
+          if (current >= 94) return current;
+          const increment = current < 40 ? 3 : current < 70 ? 2 : 1;
+          return Math.min(94, current + increment);
+        });
+      }, 650);
 
-        try {
-          const report = await api.createAudit({ url: target.trim() });
-          stopTimer();
-          setProgress(100);
-          if (mountedRef.current) {
-            navigate(`/audits/${report.id}`);
-          }
-        } catch (error) {
-          stopTimer();
-          setProgress(0);
-          if (mountedRef.current) {
-            setRun({ status: 'error', error: toApiError(error) });
-          }
-        }
-      });
-      if (!allowed) {
+      try {
+        const report = await api.createAudit({ url: target.trim() });
         stopTimer();
-        setRun({ status: 'idle' });
+        setProgress(100);
+        if (mountedRef.current) {
+          navigate(`/audits/${report.id}`);
+        }
+      } catch (error) {
+        stopTimer();
         setProgress(0);
+        if (mountedRef.current) {
+          setRun({ status: 'error', error: toApiError(error) });
+        }
       }
     },
-    [gate, navigate, stopTimer],
+    [navigate, stopTimer],
   );
 
   useEffect(() => {
@@ -241,8 +232,6 @@ export function NewAuditPage(): JSX.Element {
                 Instant score
               </span>
             </div>
-
-            <AuthGatekeeperMeter className="mt-3" />
 
             {run.status === 'error' && (
               <Alert
