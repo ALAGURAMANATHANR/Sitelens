@@ -5,7 +5,9 @@
 
 Plain-language summary: SiteLens is an SEO workspace. A React dashboard talks to a Spring Boot API. The API audits public web pages, stores results in a database, and optionally calls external providers for measured rankings, domain metrics, and performance. Authentication exists for accounts; most SEO tools are still publicly callable today.
 
-Related docs already in-repo: [`API.md`](./API.md) (HTTP contract), [`RANK_TRACKER.md`](./RANK_TRACKER.md) (rank-checker ops), root [`README.md`](../README.md) (quick start).
+Related docs already in-repo: [`API.md`](./API.md) (HTTP contract), [`AUTH.md`](./AUTH.md),
+[`DATABASE.md`](./DATABASE.md), [`SECURITY.md`](./SECURITY.md), [`HANDOFF.md`](./HANDOFF.md),
+[`RANK_TRACKER.md`](./RANK_TRACKER.md), root [`README.md`](../README.md) (quick start).
 
 ---
 

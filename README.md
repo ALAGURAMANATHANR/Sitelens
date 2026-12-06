@@ -77,6 +77,10 @@ Module READMEs live next to the code (`backend/`, `frontend/src/`, `database/`).
 | --- | --- |
 | [`docs/code-details.md`](docs/code-details.md) | How the system runs end-to-end |
 | [`docs/API.md`](docs/API.md) | Endpoint contract & limits |
+| [`docs/AUTH.md`](docs/AUTH.md) | JWT / registration / sessions |
+| [`docs/DATABASE.md`](docs/DATABASE.md) | Postgres, Flyway, deploy |
+| [`docs/SECURITY.md`](docs/SECURITY.md) | Validation, secrets, rate limits |
+| [`docs/HANDOFF.md`](docs/HANDOFF.md) | Client transfer checklist |
 | [`docs/README.md`](docs/README.md) | Full docs index |
 | [`backend/README.md`](backend/README.md) | API setup |
 | [`frontend/README.md`](frontend/README.md) | UI setup |

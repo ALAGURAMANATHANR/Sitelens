@@ -7,9 +7,9 @@ spring:
   application:
     name: seo-analytics-backend
   datasource:
-    # Override these with backend/.env values to connect to the Supabase project.
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://db.wmwrknemjkvnvjqsxwnn.supabase.co:5432/postgres}
-    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    # Set via env for PostgreSQL/Supabase. The `dev` profile overrides with embedded H2.
+    url: ${SPRING_DATASOURCE_URL:}
+    username: ${SPRING_DATASOURCE_USERNAME:}
     password: "${SPRING_DATASOURCE_PASSWORD:}"
   jpa:
     open-in-view: false
@@ -48,10 +48,11 @@ app:
       reset-attempts: 3
       reset-window-seconds: 3600
     supabase:
-      url: ${SUPABASE_URL:https://wmwrknemjkvnvjqsxwnn.supabase.co}
+      # Optional Google OAuth via Supabase Auth — leave blank until configured.
+      url: ${SUPABASE_URL:}
       publishable-key: ${SUPABASE_PUBLISHABLE_KEY:}
       secret-key: ${SUPABASE_SECRET_KEY:}
-      jwks-url: ${SUPABASE_JWKS_URL:https://wmwrknemjkvnvjqsxwnn.supabase.co/auth/v1/.well-known/jwks.json}
+      jwks-url: ${SUPABASE_JWKS_URL:}
       google-redirect-url: ${SUPABASE_GOOGLE_REDIRECT_URL:http://localhost:5173/auth/callback}
   cors:
     # Comma-separated list of allowed browser origins.

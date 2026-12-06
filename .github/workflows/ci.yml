@@ -21,6 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Security hygiene check
+        run: ./scripts/security-check.sh
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:

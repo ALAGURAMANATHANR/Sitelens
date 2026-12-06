@@ -162,7 +162,7 @@ class AuthIntegrationTest {
         Instant now = Instant.now();
         Jwt supabaseJwt = Jwt.withTokenValue("supabase-access-token")
             .header("alg", "ES256")
-            .issuer("https://wmwrknemjkvnvjqsxwnn.supabase.co/auth/v1")
+            .issuer("https://project.supabase.co/auth/v1")
             .subject(userId.toString())
             .claim("email", "supabase-user@example.com")
             .claim("aud", java.util.List.of("authenticated"))
