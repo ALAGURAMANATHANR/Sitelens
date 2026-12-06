@@ -14,13 +14,21 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
+      # Schema is owned by Flyway only — never auto-update from entities.
       ddl-auto: ${JPA_DDL:none}
     properties:
       hibernate:
         jdbc:
           time_zone: UTC
+  # Flyway packages SQL from database/migrations/ (see backend/pom.xml).
+  # Disable Spring SQL init so a leftover schema.sql cannot fight Flyway.
+  sql:
+    init:
+      mode: never
   flyway:
     enabled: ${FLYWAY_ENABLED:true}
+    locations: classpath:db/migration
+    baseline-on-migrate: false
   mail:
     host: ${SMTP_HOST:}
     port: ${SMTP_PORT:587}

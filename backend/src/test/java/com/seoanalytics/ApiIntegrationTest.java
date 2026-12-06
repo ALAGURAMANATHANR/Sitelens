@@ -23,8 +23,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * End-to-end HTTP tests against the real Spring context (H2 + schema.sql). No outbound
- * network calls are made: invalid inputs are rejected before any fetch happens.
+ * End-to-end HTTP tests against the real Spring context (H2 + Flyway from
+ * {@code database/migrations/}). No outbound network calls are made: invalid inputs
+ * are rejected before any fetch happens.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -39,7 +40,7 @@ class ApiIntegrationTest {
 
     @Test
     void contextLoadsAndSchemaIsApplied() {
-        // Reaching this point proves the application context (including schema.sql) started.
+        // Reaching this point proves the application context (including Flyway) started.
     }
 
     @Test

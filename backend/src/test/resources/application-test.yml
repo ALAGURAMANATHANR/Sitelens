@@ -1,7 +1,7 @@
 spring:
   datasource:
-    # NON_KEYWORDS=POSITION is required so the "position" column is not parsed as a
-    # reserved word in H2's PostgreSQL compatibility mode.
+    # In-memory H2 for tests. Same PostgreSQL-compatibility flags as application-dev.yml
+    # so classpath Flyway scripts from database/migrations/ apply unchanged.
     url: jdbc:h2:mem:seo-test-shared;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1;NON_KEYWORDS=POSITION
     username: sa
     password: ""
@@ -9,8 +9,12 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: none
+  sql:
+    init:
+      mode: never
   flyway:
     enabled: true
+    locations: classpath:db/migration
 
 app:
   auth:

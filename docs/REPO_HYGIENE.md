@@ -18,20 +18,13 @@ once their content is on `main`.
 | Real `.env` files | Secrets |
 | Stale `cursor/*` branches | Closed PR leftovers |
 
-## Fixed
+## Database migrations
 
-`database/migrations/` must mirror Flyway under
-`backend/src/main/resources/db/migration/` (**V1–V6** today):
+**Canonical path:** `database/migrations/` (`V1`–`V6` today). Maven packages these
+onto `classpath:db/migration` — do **not** commit duplicate `V*.sql` under
+`backend/src/main/resources/db/migration/`.
 
-- `V1__initial_schema.sql`
-- `V2__keyword_serp_features.sql`
-- `V3__openseo_analytics.sql`
-- `V4__authentication.sql`
-- `V5__email_verification.sql`
-- `V6__openseo_organic_domain_metrics.sql`
-
-When you add a new Flyway version in the backend, copy it into
-`database/migrations/` in the same commit.
+Verify with `./scripts/check-migrations.sh`.
 
 ## Kept on `main`
 
@@ -46,6 +39,6 @@ When you add a new Flyway version in the backend, copy it into
 ```bash
 ./scripts/security-check.sh
 git status -sb          # expect a clean tree; no .env / target / data
-ls database/migrations  # expect V1…Vn matching Flyway
+./scripts/check-migrations.sh
 git branch -r           # expect origin/main (plus HEAD); no stale cursor/*
 ```

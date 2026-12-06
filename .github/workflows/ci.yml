@@ -24,6 +24,9 @@ jobs:
       - name: Security hygiene check
         run: ./scripts/security-check.sh
 
+      - name: Flyway migration layout check
+        run: ./scripts/check-migrations.sh
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:

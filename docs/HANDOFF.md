@@ -21,7 +21,7 @@ sitelens/                         # or client-chosen product name
 │   ├── API.md
 │   ├── HANDOFF.md                # This checklist
 │   └── …                         # Other ops docs (DB, auth, rank tracker)
-├── database/migrations/          # SQL reference copy (if kept in sync)
+├── database/migrations/          # Canonical Flyway SQL (PostgreSQL 16)
 ├── backend/
 │   ├── .env.example              # All backend knobs; empty secrets
 │   ├── pom.xml                   # Locked dependency declarations (Maven)

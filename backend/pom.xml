@@ -82,6 +82,25 @@
   </dependencies>
 
   <build>
+    <!--
+      Canonical Flyway SQL lives in ../database/migrations/.
+      Packaged onto the classpath as db/migration/*.sql for Spring Boot / Docker.
+    -->
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+        <excludes>
+          <exclude>db/migration/**</exclude>
+        </excludes>
+      </resource>
+      <resource>
+        <directory>${project.basedir}/../database/migrations</directory>
+        <targetPath>db/migration</targetPath>
+        <includes>
+          <include>*.sql</include>
+        </includes>
+      </resource>
+    </resources>
     <plugins>
       <plugin>
         <groupId>org.springframework.boot</groupId>

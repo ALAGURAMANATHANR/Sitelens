@@ -22,7 +22,7 @@ Spring Boot API (:8081)
     ├── Services: audits, ranks, domain metrics, auth, …
     ├── seo/: UrlGuard + PageFetcher + SeoAnalyzer + scoring
     ├── client/: SerpApi · DataForSEO · OpenAI · PageSpeed (+ TtlCache)
-    └── JPA/Flyway → PostgreSQL (prod) or H2 (local `dev` profile)
+    └── JPA/Flyway (SQL from database/migrations/) → PostgreSQL 16 (prod) or H2 (local `dev`)
 ```
 
 | Layer | Role |
@@ -95,7 +95,7 @@ Spring Boot API (:8081)
 | Fetch pages | `PageFetcher` + `UrlGuard` |
 | Transform | Analyzer → findings → score → DTOs (Jackson) |
 | Cache | In-process `TtlCache` (SERP / backlinks / PageSpeed TTLs) |
-| Persist | Spring Data JPA; Flyway migrations `V1`–`V6` |
+| Persist | Spring Data JPA; Flyway `V1`–`V6` from `database/migrations/` |
 | Errors | `ErrorCode` + JSON `{ error: { code, message, path, … } }` |
 | External | SerpApi, DataForSEO, OpenAI-compatible LLM, Google PageSpeed |
 
@@ -104,7 +104,8 @@ Spring Boot API (:8081)
 - Provider missing → `PROVIDER_NOT_CONFIGURED` with setup hint (UI shows `ProviderNotice`).
 - Rank not in depth → `null` position (charts show gaps, not fake zeros).
 - Email verification required before login; reset/request responses avoid user enumeration.
-- H2 used when `dev` profile / no Postgres URL — fine locally, not for shared production.
+- H2 used when `SPRING_DATASOURCE_URL` is unset (`dev` profile, PostgreSQL-compatible mode) — fine locally, not for shared production.
+- Schema changes: add `V{n}__….sql` under `database/migrations/` only; never edit applied versions on shared DBs.
 
 ---
 
@@ -180,8 +181,8 @@ To enable safely:
 | Variable | Purpose |
 | --- | --- |
 | `SERVER_PORT` | API port (default 8081) |
-| `SPRING_DATASOURCE_URL` / `USERNAME` / `PASSWORD` | Postgres |
-| `FLYWAY_ENABLED` | Run migrations (default true) |
+| `SPRING_DATASOURCE_URL` / `USERNAME` / `PASSWORD` | PostgreSQL 16 (leave URL blank → H2 in `dev`) |
+| `FLYWAY_ENABLED` | Run migrations from `database/migrations/` (default true) |
 | `JPA_DDL` | Keep `none` in shared envs |
 | `POSTGRES_PASSWORD` | Compose DB only |
 | `ALLOWED_ORIGINS` | CORS allow-list |
@@ -213,7 +214,7 @@ To enable safely:
 
 ### CI
 
-GitHub Actions (`.github/workflows/ci.yml`) runs Maven tests and frontend `npm ci` / typecheck / test / build. No production provider secrets are required for CI.
+GitHub Actions (`.github/workflows/ci.yml`) runs `security-check`, `check-migrations`, Maven tests, and frontend `npm ci` / typecheck / test / build. No production provider secrets are required for CI.
 
 ---
 

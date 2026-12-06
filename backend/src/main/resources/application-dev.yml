@@ -1,6 +1,15 @@
 spring:
   datasource:
-    # NON_KEYWORDS=POSITION mirrors PostgreSQL parsing for the position column.
+    # Local fallback when SPRING_DATASOURCE_URL is unset / blank.
+    # H2 PostgreSQL mode + lowercase identifiers keep Flyway SQL (written for
+    # PostgreSQL 16) runnable locally. NON_KEYWORDS=POSITION is required because
+    # keyword_ranking.position collides with H2's POSITION keyword.
+    #
+    # Docker/Compose sets SPRING_DATASOURCE_URL to PostgreSQL; that env var wins
+    # over this file even when the default `dev` profile is active.
     url: jdbc:h2:file:./data/seo-platform;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;NON_KEYWORDS=POSITION
     username: sa
     password: ""
+  h2:
+    console:
+      enabled: false

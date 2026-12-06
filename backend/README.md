@@ -20,7 +20,9 @@ export FLYWAY_ENABLED=true
 mvn -f backend/pom.xml spring-boot:run
 ```
 
-Compose: see root `docker-compose.yml` (service `backend`).
+Compose: see root `docker-compose.yml` (service `backend`; build context is repo root).
+
+**Schema:** Flyway SQL lives in [`../database/migrations/`](../database/migrations/). Maven packages it onto `classpath:db/migration`. Do not add `V*.sql` under `src/main/resources/db/migration/`.
 
 ## Responsibilities
 

@@ -134,8 +134,8 @@ Malformed values are rejected before any provider call or job enqueue.
 - the matching result URL/title/snippet when found
 
 Migrations exist in both the canonical PostgreSQL path
-(`database/migrations/V2__keyword_serp_features.sql`) and the backend resource path used
-by Flyway/H2 (`backend/src/main/resources/db/migration/`). `schema.sql` matches them.
+(`database/migrations/V2__keyword_serp_features.sql`), packaged onto the Flyway classpath
+by Maven. Do not maintain a separate `schema.sql`.
 
 SERP feature storage is deliberately compact and forward-compatible: unknown keys are
 preserved, and labels are resolved at read time by `SerpFeatures.label`. The column is

@@ -6,6 +6,7 @@
 | [API.md](./API.md) | HTTP API contract |
 | [AUTH.md](./AUTH.md) | JWT auth design, checklist, security essentials |
 | [DATABASE.md](./DATABASE.md) | Engine choice, Flyway, deploy readiness |
+| [../database/README.md](../database/README.md) | SQL-first migrations + local vs prod |
 | [HANDOFF.md](./HANDOFF.md) | Client sale/transfer checklist |
 | [REPO_HYGIENE.md](./REPO_HYGIENE.md) | What stays on `main`; junk & stale branches |
 | [SECURITY.md](./SECURITY.md) | Sessions, validation, secrets, rate limits |

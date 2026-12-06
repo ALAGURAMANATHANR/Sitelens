@@ -18,7 +18,9 @@ services:
 
   backend:
     build:
-      context: ./backend
+      # Repo root so Dockerfile can COPY database/migrations into the Flyway classpath.
+      context: .
+      dockerfile: backend/Dockerfile
     restart: unless-stopped
     environment:
       SERVER_PORT: "8081"
@@ -26,6 +28,7 @@ services:
       SPRING_DATASOURCE_USERNAME: seo
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before starting the stack}
       FLYWAY_ENABLED: "true"
+      JPA_DDL: "none"
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8082,http://127.0.0.1:8082}
       SERP_API_KEY: ${SERP_API_KEY:-}
       SERPAPI_BASE_URL: ${SERPAPI_BASE_URL:-https://serpapi.com}

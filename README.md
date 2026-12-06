@@ -11,7 +11,7 @@ On-page audits work out of the box; measured ranks and domain metrics need provi
 | --- | --- |
 | Frontend | React 18, TypeScript, Vite, Tailwind |
 | Backend | Java 21, Spring Boot 3.5, Flyway |
-| Database | PostgreSQL 16 (prod) · H2 (local `dev`) |
+| Database | PostgreSQL 16 + Flyway (`database/migrations/`) · H2 when no datasource URL |
 | Optional providers | SerpApi, DataForSEO, OpenAI (estimates only), PageSpeed |
 
 ## Quick start
@@ -39,13 +39,19 @@ Copy [`.env.example`](.env.example) / [`backend/.env.example`](backend/.env.exam
 
 ### Postgres instead of H2
 
+Leave `SPRING_DATASOURCE_URL` unset for embedded H2 (PostgreSQL-compatible Flyway SQL).
+For PostgreSQL 16 / Supabase:
+
 ```bash
 export SPRING_DATASOURCE_URL='jdbc:postgresql://HOST:5432/DB'
 export SPRING_DATASOURCE_USERNAME='...'
 export SPRING_DATASOURCE_PASSWORD='...'
 export FLYWAY_ENABLED=true
+export JPA_DDL=none
 mvn -f backend/pom.xml spring-boot:run
 ```
+
+Schema changes: add `V{n}__….sql` under [`database/migrations/`](database/migrations/) only. See [`database/README.md`](database/README.md).
 
 ## What you get
 
@@ -62,7 +68,7 @@ Auth APIs exist under `/api/auth`. Most SEO endpoints are still public today; th
 ├── docs/code-details.md    # Architecture, flows, env, providers
 ├── docs/API.md             # HTTP contract
 ├── docs/RANK_TRACKER.md    # Rank-checker ops
-├── database/               # SQL reference migrations
+├── database/migrations/    # Canonical Flyway SQL (PostgreSQL 16 + H2-compatible)
 ├── backend/                # Spring Boot API
 ├── frontend/               # React SPA
 ├── docker-compose.yml

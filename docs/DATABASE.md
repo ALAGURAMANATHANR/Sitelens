@@ -75,28 +75,30 @@ reimplement what Flyway + JPA already give you — avoid unless starting greenfi
 **Source of truth in this repo**
 
 ```
-backend/src/main/resources/db/migration/
+database/migrations/                 # CANONICAL — edit only here
   V1__initial_schema.sql
   V2__keyword_serp_features.sql
-  V3__…
+  V3__openseo_analytics.sql
   V4__authentication.sql
   V5__email_verification.sql
-  …
+  V6__openseo_organic_domain_metrics.sql
 
-database/migrations/          # mirror / docs copy for manual psql apply
+backend/pom.xml                      # copies the above → classpath:db/migration
+backend/src/main/resources/db/migration/README.md   # pointer only (no V*.sql)
 ```
 
 **Rules**
 
 | Do | Don’t |
 | --- | --- |
-| Add new `V{n}__description.sql` only | Edit applied migrations on shared envs |
-| Make migrations forward-only and idempotent where portable (`IF NOT EXISTS`) | Rely on `ddl-auto=update` in prod |
-| Run Flyway on app startup (`FLYWAY_ENABLED=true`) | Hand-edit production tables without a versioned script |
-| Test migrations on H2/Postgres in CI | Ship schema changes without a rollback plan (backup first) |
+| Add new `V{n}__description.sql` under `database/migrations/` only | Commit `V*.sql` under `backend/.../db/migration/` |
+| Keep SQL portable (PostgreSQL 16 + H2 `MODE=PostgreSQL`) | Use `JSONB`, `::casts`, `gen_random_uuid()`, `ILIKE`, etc. |
+| Run Flyway on app startup (`FLYWAY_ENABLED=true`) | Rely on `ddl-auto=update` / leftover `schema.sql` |
+| Run `./scripts/check-migrations.sh` in CI | Hand-edit production tables without a versioned script |
 
-**Local / CI path:** default `dev` profile can use embedded H2 (Postgres mode) so
-migrations still run. **Shared/prod path:** real PostgreSQL + Flyway.
+**Local / CI path:** default `dev` profile uses embedded H2 (Postgres mode +
+`NON_KEYWORDS=POSITION`) so the same SQL runs. **Shared/prod path:** PostgreSQL 16
++ Flyway (`docker-compose` / Supabase).
 
 **Manual apply (optional):**
 
@@ -162,8 +164,8 @@ SSL in production (`?sslmode=require` when the provider expects it).
 
 ### Each schema change
 
-1. Write `V{n}__….sql` under `backend/.../db/migration/` (mirror under `database/migrations/` if you keep that copy in sync).
-2. Run backend tests / boot against empty DB and against DB at previous version.
+1. Write `V{n}__….sql` under `database/migrations/` (Maven packages it onto the Flyway classpath).
+2. Run `./scripts/check-migrations.sh` and backend tests / boot against empty DB and against DB at previous version.
 3. Backup prod → deploy API → Flyway applies → smoke-check critical queries.
 4. If migration fails, restore from backup; fix script; ship a new version — do not “patch live” without a recorded migration.
 
@@ -197,5 +199,5 @@ avoid unbounded document growth for audit payloads.
 Stay on **PostgreSQL**. Do not migrate this app to SQLite or MongoDB unless you
 are willing to replace JPA entities, auth FKs, and the Flyway chain.
 
-Related: [`docs/API.md`](./API.md) (API contract). Auth table details live in
-`backend/.../db/migration/V4__authentication.sql` and `V5__email_verification.sql`.
+Related: [`docs/API.md`](./API.md) (API contract), [`database/README.md`](../database/README.md).
+Auth DDL: `database/migrations/V4__authentication.sql` and `V5__email_verification.sql`.
