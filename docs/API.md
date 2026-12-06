@@ -3,9 +3,10 @@
 Base URL (development): `http://localhost:8081` (the Spring API; Apache occupies `8080` on this workstation).
 All endpoints are prefixed with `/api`. All timestamps are ISO-8601 UTC (`2026-10-15T09:30:00Z`).
 
-Authentication is available under `/api/auth`. Existing SEO endpoints remain public until
-organization-scoped authorization is introduced. Public endpoints are protected by validation,
-request-size limits and rate limiting.
+Authentication is available under `/api/auth`. See [`docs/AUTH.md`](./AUTH.md) for package
+layout, JWT/refresh flows, the implementation checklist, and security essentials. Existing SEO
+endpoints remain public until organization-scoped authorization is introduced. Public endpoints
+are protected by validation, request-size limits and rate limiting.
 
 ### Authentication
 

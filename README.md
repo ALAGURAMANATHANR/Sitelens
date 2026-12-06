@@ -35,6 +35,7 @@ and a Spring Boot API.
 ```
 seo/
 ├── docs/API.md                       # Authoritative API contract
+├── docs/AUTH.md                      # JWT auth design, checklist, security baseline
 ├── docs/RANK_TRACKER.md              # Rank-checker architecture and operations
 ├── database/migrations/              # SQL schema (PostgreSQL / Supabase)
 ├── backend/                          # Spring Boot service
@@ -131,8 +132,10 @@ as untrusted data.
 The four interactive analysis flows—new audit, AI visibility, competitor benchmark and
 rank checker—share a local three-use gate. Three runs are allowed per browser; the sign-up
 modal opens after the third completed run and a fourth submit is blocked until the local
-preview is unlocked. This is a frontend demonstration gate, not authentication: there is
-no account service, and the unlock state lives in `localStorage` for that browser only.
+preview is unlocked. This is a frontend demonstration gate, not a full session: the unlock
+state lives in `localStorage` for that browser only. Backend JWT auth (register, verify,
+login, refresh cookie, `/api/auth/me`) is documented in [`docs/AUTH.md`](docs/AUTH.md);
+product API lockdown and wiring the React client to real tokens are the remaining steps.
 
 The standalone Keyword Tracker page has been removed. `/keywords` and
 `/keywords/{keywordKey}` redirect to `/rank-checker`, while stored histories remain
